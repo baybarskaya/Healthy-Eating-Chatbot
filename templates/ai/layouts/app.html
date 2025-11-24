@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {% block css_vendor %}{% endblock %}
+    <link href="{% static 'ai/vendor/bootstrap-select/dist/css/bootstrap-select.min.css' %}" rel="stylesheet" />
+    <link href="{% static 'ai/css/style.css' %}" rel="stylesheet" />
+    <link href="{% static 'ai/css/custom.css' %}" rel="stylesheet" />
+    {% block css_custom %}{% endblock %}
+    <title>{% block app_title %}{% endblock %} | HEALTHY CHATBOT</title>
+  </head>
+  <body style="margin: 0; padding: 0; overflow: hidden;">
+    {% include 'ai/layouts/partials/_preloader.html' %}
+    <div id="main-wrapper" style="height: 100vh; display: flex; flex-direction: column; margin: 0; padding: 0;">
+        <div class="content-body" style="flex: 1; overflow: hidden; margin: 0; padding: 0;">
+          <div class="container-fluid" style="margin: 0; padding: 0; height: 100%;">
+            {% block page_title %}{% endblock %}
+            {% block page_content %}{% endblock %}
+          </div>
+        </div>
+        {% include 'ai/layouts/partials/_footer.html' %}
+    </div>
+    
+    <script src="{% static 'ai/vendor/global/global.min.js' %}"></script>
+    <script src="{% static 'ai/vendor/datatables/responsive/responsive.js' %}"></script>
+    <script src="{% static 'ai/vendor/datatables/js/dataTables.buttons.min.js' %}"></script>
+    <script src="{% static 'ai/vendor/datatables/js/buttons.bootstrap5.min.js' %}"></script>
+    <script src="{% static 'ai/vendor/datatables/js/buttons.html5.min.js' %}"></script>
+    <script src="{% static 'ai/vendor/datatables/js/buttons.print.min.js' %}"></script>
+
+    {% block js_vendor %}{% endblock %}
+    <script src="{% static 'ai/js/custom.min.js' %}"></script>
+    {% block js_custom %}
+    {% endblock %}
+  </body>
+</html>

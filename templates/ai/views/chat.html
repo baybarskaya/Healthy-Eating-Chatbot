@@ -1,0 +1,210 @@
+{% extends 'ai/layouts/app.html' %}
+{% load static %}
+
+{% block app_title %}Chat{% endblock %}
+
+{% block css_custom %}
+<link rel="stylesheet" href="{% static 'ai/css/chat.css' %}">
+<style>
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden;
+    }
+    #main-wrapper {
+        height: 100vh;
+        background-color: #000000;
+        margin: 0;
+        padding: 0;
+    }
+    .content-body {
+        height: calc(100vh - 60px);
+        background-color: #000000;
+        margin: 0;
+        padding: 0;
+    }
+    .content-body .container-fluid {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="row h-100 g-0 chat-wrapper" style="height: 100%; margin: 0; padding: 0;">
+    <!-- Main Chat Area -->
+    <div class="col-md-8 col-lg-9 d-flex flex-column h-100">
+        <!-- Header -->
+        <div class="chat-header bg-black text-warning p-4 shadow-lg">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-1 fw-bold text-warning">🍎 Healthy Eating Coach</h4>
+                    <small class="text-warning opacity-75" id="session-info">Session: Not started</small>
+                </div>
+                <div>
+                    <span class="badge bg-warning text-black fw-bold px-3 py-2" id="turn-counter">Turn 0/5</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div class="chat-messages flex-grow-1 p-4" id="chat-messages">
+            <div class="welcome-message text-center text-warning py-5">
+                <div class="mb-5">
+                    <h3 class="fw-bold mb-3 text-warning">Welcome to Healthy Eating Chatbot!</h3>
+                    <p class="lead text-warning opacity-90">Start a conversation about healthy eating. I'll evaluate your responses based on:</p>
+                </div>
+                <div class="row g-4 justify-content-center">
+                    <div class="col-6 col-md-4">
+                        <div class="card border-warning bg-black shadow-lg">
+                            <div class="card-body text-center p-4">
+                                <div class="fs-1 mb-3">🍎</div>
+                                <small class="text-warning fw-bold">Fruits & Vegetables</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="card border-warning bg-black shadow-lg">
+                            <div class="card-body text-center p-4">
+                                <div class="fs-1 mb-3">💧</div>
+                                <small class="text-warning fw-bold">Hydration</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="card border-warning bg-black shadow-lg">
+                            <div class="card-body text-center p-4">
+                                <div class="fs-1 mb-3">⚖️</div>
+                                <small class="text-warning fw-bold">Balanced Meals</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="card border-warning bg-black shadow-lg">
+                            <div class="card-body text-center p-4">
+                                <div class="fs-1 mb-3">🚫</div>
+                                <small class="text-warning fw-bold">Processed Foods</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4">
+                        <div class="card border-warning bg-black shadow-lg">
+                            <div class="card-body text-center p-4">
+                                <div class="fs-1 mb-3">⏰</div>
+                                <small class="text-warning fw-bold">Meal Timing</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Score Display (hidden initially) -->
+        <div class="score-container bg-black border-top border-warning p-4 d-none" id="score-container">
+            <div class="container-fluid">
+                <h4 class="fw-bold mb-4 text-warning">Your Score</h4>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="card border-warning bg-black shadow-lg h-100">
+                            <div class="card-body text-center p-4">
+                                <h1 class="display-2 fw-bold text-warning mb-2" id="total-score">0</h1>
+                                <p class="text-warning mb-0 fw-bold">Total Score</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card border-warning bg-black shadow-lg h-100">
+                            <div class="card-body p-4">
+                                <h5 class="card-title fw-bold mb-4 text-warning">Category Scores</h5>
+                                <div id="category-scores"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="chat-input bg-black border-top border-warning p-4 shadow-lg">
+            <form id="chat-form">
+                {% csrf_token %}
+                <div class="d-flex align-items-center gap-3">
+                    <input 
+                        type="text" 
+                        class="form-control form-control-lg bg-dark text-warning border-warning flex-grow-1" 
+                        id="message-input" 
+                        placeholder="Type your message here..." 
+                        autocomplete="off"
+                        required
+                        style="color: #ffc107 !important; padding: 1rem;"
+                    >
+                    <button 
+                        class="btn text-black fw-bold px-4 py-2 d-flex align-items-center justify-content-center" 
+                        type="submit" 
+                        id="send-btn"
+                        style="
+                            background: linear-gradient(135deg, #ffc107 0%, #ffb300 100%) !important;
+                            border: 3px solid #ffc107 !important;
+                            box-shadow: 0 6px 15px rgba(255, 193, 7, 0.5);
+                            border-radius: 12px;
+                            min-width: 120px;
+                            transition: transform 0.2s ease, box-shadow 0.2s ease;
+                        "
+                        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 20px rgba(255,193,7,0.6)';"
+                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 15px rgba(255,193,7,0.5)';"
+                    >
+                        <span class="spinner-border spinner-border-sm d-none text-black me-2" id="loading-spinner" role="status"></span>
+                        <span id="send-text">Send</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4 col-lg-3 bg-black border-start border-warning p-4 overflow-auto sidebar-chat">
+        <h4 class="fw-bold mb-4 text-warning">Chat Info</h4>
+        <div class="mb-4">
+            <label class="form-label small text-warning mb-2 fw-bold">Session ID</label>
+            <div class="bg-dark p-3 rounded border border-warning">
+                <small class="text-break text-warning" id="session-id-display">-</small>
+            </div>
+        </div>
+        <div class="mb-4">
+            <label class="form-label small text-warning mb-2 fw-bold">Status</label>
+            <div>
+                <span class="badge bg-warning text-black fw-bold px-3 py-2" id="status-badge">Not Started</span>
+            </div>
+        </div>
+        <hr class="border-warning my-4">
+        <h5 class="fw-bold mb-3 text-warning">Keywords Tracked</h5>
+        <div class="list-group list-group-flush">
+            <div class="list-group-item bg-transparent border-warning border-bottom px-0 py-3">
+                <small class="text-warning fw-bold">🍎 Fruits & Vegetables</small>
+            </div>
+            <div class="list-group-item bg-transparent border-warning border-bottom px-0 py-3">
+                <small class="text-warning fw-bold">💧 Hydration</small>
+            </div>
+            <div class="list-group-item bg-transparent border-warning border-bottom px-0 py-3">
+                <small class="text-warning fw-bold">⚖️ Balanced Meals</small>
+            </div>
+            <div class="list-group-item bg-transparent border-warning border-bottom px-0 py-3">
+                <small class="text-warning fw-bold">🚫 Processed Foods</small>
+            </div>
+            <div class="list-group-item bg-transparent border-warning border-bottom px-0 py-3">
+                <small class="text-warning fw-bold">⏰ Meal Timing</small>
+            </div>
+        </div>
+        <hr class="border-warning my-4">
+        <button class="btn btn-outline-warning w-100 fw-bold py-2" id="reset-btn" style="border: 3px solid #ffc107 !important; color: #ffc107 !important; background: transparent; box-shadow: 0 2px 8px rgba(255, 193, 7, 0.3);">
+            Start New Session
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block js_custom %}
+<script src="{% static 'ai/js/chat.js' %}"></script>
+{% endblock %}
